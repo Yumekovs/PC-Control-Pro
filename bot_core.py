@@ -31,6 +31,7 @@ def build_keyboard(mods):
         rows.append([KeyboardButton(text="Сон"), KeyboardButton(text="Ребут"), KeyboardButton(text="Выкл")])
 
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True) if rows else None
+
 def setup_handlers(dp: Dispatcher, bot: Bot, cfg: dict, data_dir: str, dl_dir: str, log_fn, tray_fn):
     ids = {int(x.strip()) for x in cfg.get("ids", "").split(",") if x.strip().isdigit()}
     mods = cfg.get("mods", {})
@@ -79,7 +80,6 @@ def setup_handlers(dp: Dispatcher, bot: Bot, cfg: dict, data_dir: str, dl_dir: s
         freed = max(0, int(b - psutil.virtual_memory().used / 1048576))
         log_fn(f"Очищено ОЗУ: {freed} МБ")
         await m.answer(f"ОЗУ очищена! Освобождено ~{freed} МБ (Занято: {psutil.virtual_memory().percent}%)")
-
     @dp.message(F.text == "Процессы")
     async def procs(m: types.Message):
         if not mods.get("procs", True): return
@@ -155,5 +155,10 @@ def setup_handlers(dp: Dispatcher, bot: Bot, cfg: dict, data_dir: str, dl_dir: s
     @dp.message(F.text.startswith("http"))
     async def ourl(m: types.Message):
         webbrowser.open(m.text.strip()); await m.answer("Открыто в браузере")
+
+    @dp.message(Command("update"))
+    async def cmd_update(m: types.Message):
+        await m.answer("Проверяю обновления на GitHub...")
+        if cfg.get("_update_cb"): cfg["_update_cb"]()
 
     return kb
